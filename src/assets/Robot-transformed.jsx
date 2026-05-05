@@ -4,17 +4,97 @@ Command: npx gltfjsx@6.5.3 robot-transformed.glb --transform
 Files: robot-transformed.glb [1.66MB] > C:\Users\Edmundo\Documents\code\creative coding\2026\3d-character\3d-character\src\assets\robot-transformed-transformed.glb [1.61MB] (3%)
 */
 
-import React from "react";
+import React, { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 
 export function Robot(props) {
+  const meshRef = useRef();
+  const smileRef = useRef();
   const { nodes, materials } = useGLTF("/robot-transformed-transformed.glb");
+
+  useFrame(({ clock, pointer, viewport }) => {
+    const elapsedTime = clock.getElapsedTime();
+    const cycleTime = 4;
+    const blinkDuration = 0.15;
+
+    const timeInCycle = elapsedTime % cycleTime;
+
+    if (timeInCycle < blinkDuration) {
+      nodes.Smile.morphTargetInfluences[0] = 1;
+    } else {
+      nodes.Smile.morphTargetInfluences[0] = 0;
+    }
+
+    const x = (pointer.x * viewport.width) / 6.5;
+    const y = (pointer.y * viewport.height) / 6.5;
+    meshRef.current.lookAt(x, y, 1);
+  });
+
+  const Expression = () => {
+    switch (props.emotion) {
+      case "Smile":
+        return (
+          <mesh
+            name="Smile"
+            geometry={nodes.Smile.geometry}
+            material={materials.Expression}
+            morphTargetDictionary={nodes.Smile.morphTargetDictionary}
+            morphTargetInfluences={nodes.Smile.morphTargetInfluences}
+          />
+        );
+      case "Angry":
+        return (
+          <mesh
+            name="Angry"
+            geometry={nodes.Angry.geometry}
+            material={materials.Expression}
+            morphTargetDictionary={nodes.Angry.morphTargetDictionary}
+            morphTargetInfluences={nodes.Angry.morphTargetInfluences}
+          />
+        );
+      case "Cry":
+        return (
+          <mesh
+            name="Cry"
+            geometry={nodes.Cry.geometry}
+            material={materials.Expression}
+            morphTargetDictionary={nodes.Cry.morphTargetDictionary}
+            morphTargetInfluences={nodes.Cry.morphTargetInfluences}
+          />
+        );
+      case "Starry":
+        return (
+          <mesh
+            name="Starry"
+            geometry={nodes.Starry.geometry}
+            material={materials.Expression}
+            morphTargetDictionary={nodes.Starry.morphTargetDictionary}
+            morphTargetInfluences={nodes.Starry.morphTargetInfluences}
+          />
+        );
+
+      default:
+        return (
+          <mesh
+            name="Neutral"
+            geometry={nodes.Neutral.geometry}
+            material={materials.Expression}
+            morphTargetDictionary={nodes.Neutral.morphTargetDictionary}
+            morphTargetInfluences={nodes.Neutral.morphTargetInfluences}
+          />
+        );
+    }
+  };
+
   return (
-    <group {...props} dispose={null}>
+    // meshRef has to be in the group to move the whole robot and not only parts
+    <group {...props} dispose={null} ref={meshRef}>
       <mesh
         geometry={nodes.Computer_Head.geometry}
         material={materials.Computer}
       />
+
       <mesh
         geometry={nodes.Cube.geometry}
         material={materials.Parts}
@@ -22,41 +102,8 @@ export function Robot(props) {
         rotation={[-0.41, 0, 0.438]}
         scale={0.974}
       />
-      <mesh
-        name="Angry"
-        geometry={nodes.Angry.geometry}
-        material={materials.Expression}
-        morphTargetDictionary={nodes.Angry.morphTargetDictionary}
-        morphTargetInfluences={nodes.Angry.morphTargetInfluences}
-      />
-      <mesh
-        name="Cry"
-        geometry={nodes.Cry.geometry}
-        material={materials.Expression}
-        morphTargetDictionary={nodes.Cry.morphTargetDictionary}
-        morphTargetInfluences={nodes.Cry.morphTargetInfluences}
-      />
-      <mesh
-        name="Neutral"
-        geometry={nodes.Neutral.geometry}
-        material={materials.Expression}
-        morphTargetDictionary={nodes.Neutral.morphTargetDictionary}
-        morphTargetInfluences={nodes.Neutral.morphTargetInfluences}
-      />
-      <mesh
-        name="Smile"
-        geometry={nodes.Smile.geometry}
-        material={materials.Expression}
-        morphTargetDictionary={nodes.Smile.morphTargetDictionary}
-        morphTargetInfluences={nodes.Smile.morphTargetInfluences}
-      />
-      <mesh
-        name="Starry"
-        geometry={nodes.Starry.geometry}
-        material={materials.Expression}
-        morphTargetDictionary={nodes.Starry.morphTargetDictionary}
-        morphTargetInfluences={nodes.Starry.morphTargetInfluences}
-      />
+
+      <Expression />
     </group>
   );
 }
